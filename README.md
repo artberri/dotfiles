@@ -20,7 +20,7 @@ The whole setup, in order. Steps 1–4 get the files in place; the rest are the 
 
 1. **Prerequisites.**
    - macOS: install the command line tools (`xcode-select --install`, gives you git) and [Homebrew](https://brew.sh).
-   - Debian/Ubuntu: `sudo apt install git curl`.
+   - Ubuntu: `sudo apt install git curl`.
 2. **SSH key** (for GitHub and servers). Either copy `~/.ssh/id_ed25519` and `id_ed25519.pub` from the old machine (somewhere private: AirDrop, a USB stick) and `chmod 600 ~/.ssh/id_ed25519`, or create a new one with `ssh-keygen -t ed25519` and add the `.pub` to GitHub under *Settings → SSH and GPG keys*. On macOS, store its passphrase in the Keychain once with `ssh-add --apple-use-keychain ~/.ssh/id_ed25519`.
 3. **Clone into `~/.dotfiles`** (the git identity below relies on that path):
 
@@ -42,7 +42,7 @@ The whole setup, in order. Steps 1–4 get the files in place; the rest are the 
 
 ## Installation
 
-Requirements: `git`, and on macOS [Homebrew](https://brew.sh). Linux support targets **Debian and Ubuntu**; other distros get the links and config but must install packages by hand.
+Requirements: `git`, and on macOS [Homebrew](https://brew.sh). Linux support targets **Ubuntu** (24.04 and later); other distros get the links and config but must install packages by hand.
 
 ```bash
 git clone https://github.com/artberri/dotfiles.git ~/.dotfiles
@@ -62,14 +62,13 @@ cd ~/.dotfiles
 
 ### Packages
 
-Packages come from **Homebrew** on macOS and **apt** on Debian/Ubuntu, and only missing ones are installed, so re-running is quick and doesn't ask for `sudo` when there's nothing to do. Some tools only exist in recent releases' apt repositories:
+Packages come from **Homebrew** on macOS and **apt** on Ubuntu, and only missing ones are installed, so re-running is quick and doesn't ask for `sudo` when there's nothing to do. Some tools only exist in recent releases' apt repositories:
 
-| Package | Debian | Ubuntu |
-|---|---|---|
-| jq, duf, bash-completion | 12+ | 22.04+ |
-| eza, git-delta | 13+ | 24.04+ |
-| starship | 13+ | 25.10+ |
-| ghostty | — | 26.04+ |
+| Package | Ubuntu |
+|---|---|
+| jq, duf, bash-completion, eza, git-delta | 24.04+ |
+| starship | 25.10+ |
+| ghostty | 26.04+ |
 
 Where apt doesn't have it, starship is installed with its [official installer](https://starship.rs) into `~/.local/bin`. eza and delta are skipped with a warning: the shell config falls back to plain `ls`, but git diffs need delta. Ghostty is skipped with a pointer to [its Linux install options](https://ghostty.org/docs/install/binary#linux) (community builds aren't installed automatically); its config is linked anyway and applies once it's installed.
 
@@ -162,7 +161,7 @@ install
 
 ## Testing
 
-CI runs on every push and weekly: ShellCheck and shfmt, then `./install` **twice** on Ubuntu 24.04/26.04, Debian 12/13, Fedora (the unsupported-distro path) and macOS. It fails if the second run changes anything or if the shell config prints errors in any bash on the system (including macOS's `/bin/bash` 3.2).
+CI runs on every push and weekly: ShellCheck and shfmt, then `./install` **twice** on Ubuntu 24.04/26.04 and macOS. It fails if the second run changes anything or if the shell config prints errors in any bash on the system (including macOS's `/bin/bash` 3.2).
 
 To run a Linux check locally (it changes the container, never your machine):
 

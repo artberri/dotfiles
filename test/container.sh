@@ -12,8 +12,6 @@ if command -v apt-get >/dev/null 2>&1; then
 	apt-get update -qq
 	DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
 		sudo curl ca-certificates xz-utils fontconfig openssh-client git >/dev/null
-elif command -v dnf >/dev/null 2>&1; then
-	dnf install -y -q sudo util-linux shadow-utils curl xz fontconfig openssh-clients git >/dev/null
 fi
 
 useradd -m -s /bin/bash dev

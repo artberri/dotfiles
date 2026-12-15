@@ -20,8 +20,8 @@ AGENTS.md wins where they disagree.
 - Shell scripts: Bash that also runs on macOS's `/bin/bash` 3.2 unless the
   project says otherwise, `set -euo pipefail`, quoted variables, clean under
   ShellCheck and shfmt.
-- Anything for my machines must work on macOS and Debian/Ubuntu (mind GNU vs
-  BSD differences in `sed -i`, `readlink`, `date`, `stat`, `find`).
+- Anything for my machines must work on macOS and Ubuntu (mind GNU vs BSD
+  differences in `sed -i`, `readlink`, `date`, `stat`, `find`).
 
 ## Git
 

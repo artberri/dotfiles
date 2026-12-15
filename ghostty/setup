@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # - Warn if Ghostty itself couldn't be installed (not in apt before Ubuntu
-#   26.04, nor in Debian).
+#   26.04).
 # - Install the font the config uses if no installed font provides it.
 
 set -euo pipefail

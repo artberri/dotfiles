@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Debian/Ubuntu install bat as `batcat` (name clash with another package);
+# Ubuntu installs bat as `batcat` (name clash with another package);
 # expose it as `bat` too.
 
 set -euo pipefail

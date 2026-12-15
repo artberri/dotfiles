@@ -12,7 +12,7 @@ if [ ! -e "$HOME/.gitconfig" ]; then
 fi
 
 # delta is installed by ./install (git/packages), but it isn't in apt on
-# older releases (before Debian 13 / Ubuntu 24.04).
+# releases before Ubuntu 24.04.
 if ! command -v delta >/dev/null 2>&1; then
 	echo "  delta not found; git diffs will fail until it is installed:" >&2
 	echo "  https://dandavison.github.io/delta/installation.html" >&2

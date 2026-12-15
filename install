@@ -12,10 +12,10 @@
 #
 #   <brew name>  [apt=<name>|apt=-]  [cmd=<command>]  [os=macos|linux]
 #
-# apt= overrides the package name on Debian/Ubuntu (- = not in apt, skip).
+# apt= overrides the package name on Ubuntu (- = not in apt, skip).
 # cmd= skips the package when that command is already on PATH, whoever
 # installed it. os= limits the package to one OS (silently skipped elsewhere). Packages are installed with Homebrew on macOS and apt on
-# Debian/Ubuntu; other distros get a warning.
+# Ubuntu; other distros get a warning.
 #
 # An optional executable `setup` script in the tool directory runs after its
 # links are in place. Hooks must be idempotent.
@@ -43,7 +43,8 @@ Linux) DOTFILES_OS=linux ;;
 	;;
 esac
 
-# Package manager: brew on macOS, apt on Debian/Ubuntu, empty otherwise.
+# Package manager: brew on macOS, apt on Ubuntu (and derivatives that say
+# they're like it), empty otherwise.
 DOTFILES_PKG_MANAGER=
 DISTRO=
 if [ "$DOTFILES_OS" = macos ]; then
@@ -51,7 +52,7 @@ if [ "$DOTFILES_OS" = macos ]; then
 elif [ -r /etc/os-release ]; then
 	DISTRO="$(. /etc/os-release && echo "${ID:-unknown}")"
 	case " $DISTRO $(. /etc/os-release && echo "${ID_LIKE:-}") " in
-	*" debian "* | *" ubuntu "*) DOTFILES_PKG_MANAGER=apt ;;
+	*" ubuntu "*) DOTFILES_PKG_MANAGER=apt ;;
 	esac
 fi
 export DOTFILES_DIR DOTFILES_OS DOTFILES_PKG_MANAGER
@@ -176,7 +177,7 @@ install_packages() {
 
 	if [ -z "$DOTFILES_PKG_MANAGER" ]; then
 		log "==> packages"
-		log "  Unsupported distro '${DISTRO:-unknown}': only Debian/Ubuntu (apt) are supported."
+		log "  Unsupported distro '${DISTRO:-unknown}': only Ubuntu (apt) is supported."
 		log "  Install these yourself if you want them (Homebrew names, may differ):"
 		for tool in $tools; do
 			[ -f "$DOTFILES_DIR/$tool/packages" ] || continue
