@@ -10,34 +10,34 @@ on:
 
 jobs:
   lint:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: ShellCheck
         run: shellcheck -S warning install */setup dot/dot bash/extend.bashrc test/*.sh
       - name: shfmt
         run: |
           curl -fsSL -o "$RUNNER_TEMP/shfmt" \
-            https://github.com/mvdan/sh/releases/download/v3.10.0/shfmt_v3.10.0_linux_amd64
+            https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_linux_amd64
           chmod +x "$RUNNER_TEMP/shfmt"
           "$RUNNER_TEMP/shfmt" -d install */setup dot/dot bash/extend.bashrc test/*.sh
 
   linux:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     strategy:
       fail-fast: false
       matrix:
         # Supported: Debian/Ubuntu. Fedora checks the "unsupported distro" path.
         image: ["ubuntu:24.04", "ubuntu:26.04", "debian:12", "debian:13", "fedora:42"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install twice in ${{ matrix.image }}
         run: docker run --rm -v "$PWD:/src:ro" "${{ matrix.image }}" sh /src/test/container.sh
 
   macos:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # chsh asks for a password the runner doesn't have; set the login shell
       # bash/setup would pick beforehand so setup sees nothing to change.
       - name: Make Homebrew's bash the login shell
