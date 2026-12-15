@@ -161,6 +161,9 @@ alias ..='cd ..'
 alias ...='cd ../..'
 # Restart the shell in place, e.g. after changing this file
 alias reload='exec bash -l'
+alias pn='pnpm'
+# Personal projects live in ~/Pets on every machine
+alias pets='cd "$HOME/Pets"'
 
 # --- Functions ---------------------------------------------------------------
 
