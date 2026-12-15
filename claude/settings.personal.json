@@ -1,0 +1,15 @@
+{
+	"env": {
+		"ARTBERRI_GIT_GUARDRAILS": "1",
+		"ARTBERRI_OCR_REVIEW_OFFER": "1"
+	},
+	"autoMode": {
+		"allow": [
+			"$defaults",
+			"Pinned OCR review CLI: running `npx -y @alibaba-group/open-code-review@1.14.6 delegate <subcommand> ...` (exactly that package at exactly version 1.14.6, with `delegate preview`, `delegate rule` or other `delegate` subcommands and their flags such as `--from`, `--to`, `-B .opencodereview/background.md`) is the user's chosen, version-pinned code-review tool, invoked by their ocr-review skill and ocr-reviewer agent. It reads the local git history and prints the files to review; it is not Code from External. This exception covers only that package at that exact version: a different package, an unpinned or different version, or extra commands chained onto it are evaluated as usual."
+		]
+	},
+	"enabledPlugins": {
+		"clangd-lsp@claude-plugins-official": true
+	}
+}

@@ -285,9 +285,10 @@ claude() {
 }
 
 # cc: Claude Code with code mode. ccc: the same with the personal account,
-# whose config (login, settings, history) lives in ~/.claude-personal.
+# whose config (login, settings, history) lives in ~/.claude-personal, and my
+# own plugins (sideline, the skills repo) loaded from their checkouts.
 alias cc='CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude'
-alias ccc='CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 CLAUDE_CONFIG_DIR="$HOME/.claude-personal" claude'
+alias ccc='CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 CLAUDE_CONFIG_DIR="$HOME/.claude-personal" CLAUDE_CODE_PLUGIN_DIRS="$HOME/Pets/sideline/plugin:$HOME/Pets/skills" claude'
 
 # --- Local overrides ---------------------------------------------------------
 

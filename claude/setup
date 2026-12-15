@@ -1,22 +1,28 @@
 #!/usr/bin/env bash
 #
 # Merge the shared Claude Code preferences (claude/settings.json) into the
-# settings.json of both config folders: ~/.claude (the default account) and
-# ~/.claude-personal (the personal account, used by the `ccc` alias).
+# settings.json of both config folders: ~/.claude (the default account, which
+# may be a work one) and ~/.claude-personal (the personal account, used by the
+# `ccc` alias). The personal folder also gets claude/settings.personal.json:
+# preferences for my own skills and plugins that a work account shouldn't get.
 # Objects are merged key by key, so anything else in the files (env, other
 # plugins, /config changes) stays. Writes only when something differs.
 
 set -euo pipefail
 
 shared="$DOTFILES_DIR/claude/settings.json"
+personal="$DOTFILES_DIR/claude/settings.personal.json"
 
 if ! command -v jq >/dev/null 2>&1; then
 	echo "  jq not found; skipping the Claude Code settings merge" >&2
 	exit 0
 fi
 
+# merge_settings <config dir> <preferences file>...
+# Later preference files win over earlier ones.
 merge_settings() {
 	local dir="$1"
+	shift
 	local target="$dir/settings.json" name="${dir#"$HOME"/}/settings.json"
 
 	local current='{}'
@@ -27,8 +33,9 @@ merge_settings() {
 		fi
 	fi
 
-	local merged
-	merged="$(jq -c --argjson cur "$current" '$cur * .' "$shared")"
+	local prefs merged
+	prefs="$(jq -c -s 'reduce .[] as $file ({}; . * $file)' "$@")"
+	merged="$(jq -c --argjson cur "$current" --argjson prefs "$prefs" -n '$cur * $prefs')"
 	if [ "$(jq -c -S . <<<"$merged")" = "$(jq -c -S . <<<"$current")" ]; then
 		echo "  ~/$name already includes the shared preferences"
 		return 0
@@ -42,5 +49,5 @@ merge_settings() {
 	mv "$tmp" "$target"
 }
 
-merge_settings "$HOME/.claude"
-merge_settings "$HOME/.claude-personal"
+merge_settings "$HOME/.claude" "$shared"
+merge_settings "$HOME/.claude-personal" "$shared" "$personal"

@@ -5,6 +5,9 @@
 		"enabled": true,
 		"mode": "hold"
 	},
+	"env": {
+		"ENABLE_LSP_TOOL": "1"
+	},
 	"enabledPlugins": {
 		"skill-creator@claude-plugins-official": true,
 		"typescript-lsp@claude-plugins-official": false,
