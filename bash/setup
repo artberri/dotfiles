@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
 # - Make ~/.bashrc load ~/.extend.bashrc (and ~/.bash_profile load ~/.bashrc).
+# - Create an empty ~/.bashrc.local for machine-specific config.
 # - Make an up-to-date bash the login shell. On macOS that means Homebrew's
 #   bash, since /bin/bash is stuck at 3.2.
 #
@@ -30,6 +31,13 @@ ensure_line "$HOME/.bashrc" ".extend.bashrc" \
 if [ -f "$HOME/.bash_profile" ] || [ "$DOTFILES_OS" = macos ]; then
 	ensure_line "$HOME/.bash_profile" "/.bashrc" \
 		'[ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"'
+fi
+
+# Machine-specific shell config, loaded last by ~/.extend.bashrc. Created empty
+# so every machine has it ready; it belongs to the machine and is never linked.
+if [ ! -e "$HOME/.bashrc.local" ]; then
+	echo "  Creating ~/.bashrc.local"
+	: >"$HOME/.bashrc.local"
 fi
 
 if [ "$DOTFILES_OS" = macos ]; then

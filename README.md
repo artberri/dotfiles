@@ -188,7 +188,7 @@ The shared config is loaded alongside them instead:
 | `~/.ssh/dotfiles.conf` | `~/.ssh/config` | `./install ssh` appends an `Include` at the end; host entries above it win. Hosts never go in this repo |
 | `~/.inputrc` | `~/.inputrc.local` | `~/.inputrc` includes it last |
 
-Your own hand-written, machine-specific shell config (aliases, work shortcuts, completions) goes in **`~/.bashrc.local`**. `~/.extend.bashrc` loads it at the end, so it can override anything shared. It is never committed, and unlike `~/.bashrc` no installer writes to it.
+Your own hand-written, machine-specific shell config (aliases, work shortcuts, completions) goes in **`~/.bashrc.local`**. `~/.extend.bashrc` loads it at the end, so it can override anything shared. `./install bash` creates it empty if it's missing. It is never committed, and unlike `~/.bashrc` no installer writes to it.
 
 For example, a `~/.gitconfig` that sets a different identity per directory:
 
