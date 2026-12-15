@@ -151,7 +151,9 @@ export EZA_COLORS=di=34:bd=33:cd=33:so=31:ex=32:ur=33:uw=31:ux=32:ue=32:uu=33:gu
 # --- Aliases -----------------------------------------------------------------
 
 if command -v eza >/dev/null 2>&1; then
-	alias ll='eza -alF'
+	# --classify=auto, not -F: eza 0.23.5 reads the path after a bare -F as its
+	# value. Works back to eza 0.18 (Ubuntu 24.04).
+	alias ll='eza -al --classify=auto'
 else
 	alias ll='ls -alF'
 fi
