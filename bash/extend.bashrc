@@ -267,8 +267,10 @@ command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init bash)"
 # --- Claude Code -------------------------------------------------------------
 
 # No "Co-Authored-By: Claude" / "Generated with Claude Code" lines in repos
-# under the folders listed in CLAUDE_NO_ATTRIBUTION_DIRS (colon-separated,
-# set per machine in ~/.bashrc.local). Only applies when started from a shell.
+# under the folders listed in CLAUDE_NO_ATTRIBUTION_DIRS (colon-separated).
+# Defaults to ~/Pets and this repo; ~/.bashrc.local, loaded later, can change
+# it. Only applies when started from a shell.
+CLAUDE_NO_ATTRIBUTION_DIRS="${CLAUDE_NO_ATTRIBUTION_DIRS:-$HOME/Pets:$HOME/.dotfiles}"
 claude() {
 	local dir IFS=:
 	for dir in ${CLAUDE_NO_ATTRIBUTION_DIRS:-}; do
