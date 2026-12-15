@@ -134,6 +134,12 @@ To change a setting, edit `macos/defaults` (not System Settings, or the next `./
 
 For a single repo, add `{"attribution": {"commit": "", "pr": ""}}` to its `.claude/settings.local.json` (git-ignored globally).
 
+### Agent skills
+
+`skills/list` names the third-party skills to have on every machine, one `source skill` pair per line (the source is a GitHub `owner/repo`). `./install skills` installs the missing ones for Claude Code in both config folders with the [skills CLI](https://skills.sh), pinned in `skills/setup` and run through `npx`. It needs Node: without it the step is skipped with a warning, so run `dot install skills` again once Node is installed. To update them, run `npx skills update -g`.
+
+To add a skill, add its line to `skills/list` and run `dot install skills`. To remove one, delete its line and its folder from `~/.claude/skills/` and `~/.claude-personal/skills/`.
+
 ### Bash everywhere
 
 Bash is the shell on every machine, macOS included. `./install bash` links the shared config to `~/.extend.bashrc` and adds a line to `~/.bashrc` that loads it. On macOS it also makes Homebrew's up-to-date bash your login shell (the system `/bin/bash` is stuck at 3.2) and adds it to `/etc/shells`. It asks for your password for `sudo` and `chsh`.

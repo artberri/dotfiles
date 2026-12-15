@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+#
+# Install the agent skills in skills/list for Claude Code, in both config
+# folders: ~/.claude (the default account) and ~/.claude-personal (the personal
+# account, used by the `ccc` alias). Uses the skills CLI (skills.sh), pinned,
+# through npx; without Node it skips with a warning, so run it again
+# (dot install skills) once Node is installed. Only installs what's missing;
+# `npx skills update -g` updates them.
+
+set -euo pipefail
+
+cli="skills@1.11.0"
+list="$DOTFILES_DIR/skills/list"
+
+# source skill pairs, comments and blank lines dropped
+entries="$(sed -e 's/#.*//' "$list" | awk 'NF >= 2 { print $1, $2 }')"
+[ -n "$entries" ] || exit 0
+
+for config_dir in "$HOME/.claude" "$HOME/.claude-personal"; do
+	# Missing skills, grouped by source: "source skill skill..." per line
+	missing="$(printf '%s\n' "$entries" | while read -r source skill; do
+		[ -f "$config_dir/skills/$skill/SKILL.md" ] || echo "$source $skill"
+	done | awk '{ a[$1] = a[$1] " " $2 } END { for (s in a) print s a[s] }')"
+	[ -n "$missing" ] || continue
+
+	if ! command -v npx >/dev/null 2>&1; then
+		echo "  npx not found; skipping the skills in skills/list. Run dot install skills once Node is installed." >&2
+		exit 0
+	fi
+
+	while read -r source skills; do
+		echo "  Installing $skills from $source in ~/${config_dir#"$HOME"/}"
+		args=()
+		for skill in $skills; do
+			args+=(--skill "$skill")
+		done
+		if ! output="$(CLAUDE_CONFIG_DIR="$config_dir" npx --yes "$cli" add "$source" \
+			--global --agent claude-code --copy --yes --no-telemetry "${args[@]}" 2>&1)"; then
+			printf '%s\n' "$output" >&2
+			echo "  Installing skills from $source failed; see above" >&2
+		fi
+	done <<<"$missing"
+done

@@ -1,0 +1,4 @@
+# Third-party agent skills, installed for Claude Code by skills/setup.
+# source (GitHub owner/repo)   skill name
+mattpocock/skills              handoff
+mattpocock/skills              writing-for-agents
