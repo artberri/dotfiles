@@ -21,3 +21,7 @@ org.gnome.shell.extensions.dash-to-dock   dock-position               'BOTTOM'
 org.gnome.shell.extensions.dash-to-dock   dock-fixed                  false
 org.gnome.shell.extensions.dash-to-dock   extend-height               false
 org.gnome.shell.extensions.dash-to-dock   dash-max-icon-size          64
+
+# Show Apps also on Hyper+P, the Corne's outer right thumb key, which opens
+# Raycast on macOS
+org.gnome.shell.keybindings               toggle-application-view     ['<Super>a', '<Shift><Control><Alt><Super>p']
