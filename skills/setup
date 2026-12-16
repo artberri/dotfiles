@@ -3,8 +3,8 @@
 # Install the agent skills in skills/list for Claude Code, in both config
 # folders: ~/.claude (the default account) and ~/.claude-personal (the personal
 # account, used by the `ccc` alias). Uses the skills CLI (skills.sh), pinned,
-# through npx; without Node it skips with a warning, so run it again
-# (dot install skills) once Node is installed. Only installs what's missing;
+# through npx with proto's Node.js (proto/); without it, it skips with a
+# warning, so run it again (dot install proto skills). Only installs what's missing;
 # `npx skills update -g` updates them.
 
 set -euo pipefail
@@ -16,6 +16,12 @@ list="$DOTFILES_DIR/skills/list"
 entries="$(sed -e 's/#.*//' "$list" | awk 'NF >= 2 { print $1, $2 }')"
 [ -n "$entries" ] || exit 0
 
+# Node.js from proto (proto/setup, which runs first), not on PATH yet during a
+# first install
+proto_home="${PROTO_HOME:-${XDG_DATA_HOME:+$XDG_DATA_HOME/proto}}"
+proto_home="${proto_home:-$HOME/.proto}"
+export PATH="$proto_home/shims:$proto_home/bin:$PATH"
+
 for config_dir in "$HOME/.claude" "$HOME/.claude-personal"; do
 	# Missing skills, grouped by source: "source skill skill..." per line
 	missing="$(printf '%s\n' "$entries" | while read -r source skill; do
@@ -24,7 +30,7 @@ for config_dir in "$HOME/.claude" "$HOME/.claude-personal"; do
 	[ -n "$missing" ] || continue
 
 	if ! command -v npx >/dev/null 2>&1; then
-		echo "  npx not found; skipping the skills in skills/list. Run dot install skills once Node is installed." >&2
+		echo "  npx not found; skipping the skills in skills/list. Run dot install proto skills to install Node.js." >&2
 		exit 0
 	fi
 

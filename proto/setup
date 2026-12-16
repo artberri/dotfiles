@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+#
+# - Install proto on Linux (not in apt) with its official installer.
+# - Make Node.js (current LTS) and its bundled npm proto's global default:
+#   the version used where no project pins one (.prototools, .nvmrc,
+#   .node-version). A default already set is never changed.
+
+set -euo pipefail
+
+# Where proto lives, looked up like proto's installer does
+proto_home="${PROTO_HOME:-${XDG_DATA_HOME:+$XDG_DATA_HOME/proto}}"
+proto_home="${proto_home:-$HOME/.proto}"
+# The npm plugin runs node, so proto's shims must be on PATH too
+export PATH="$proto_home/shims:$proto_home/bin:$PATH"
+
+if ! command -v proto >/dev/null 2>&1; then
+	if [ "$DOTFILES_OS" = macos ]; then
+		echo "  proto not installed (brew install proto); skipping Node.js" >&2
+		exit 0
+	fi
+	if ! command -v curl >/dev/null 2>&1 || ! command -v xz >/dev/null 2>&1; then
+		echo "  proto not installed and curl/xz unavailable; skipping" >&2
+		exit 0
+	fi
+	echo "  Installing proto with its official installer into ~/${proto_home#"$HOME"/}"
+	# Its PATH lines live in extend.bashrc, so it mustn't edit ~/.bashrc
+	if ! output="$(curl -fsSL https://moonrepo.dev/install/proto.sh |
+		bash -s -- --no-modify-profile --yes 2>&1)"; then
+		printf '%s\n' "$output" >&2
+		echo "  Installing proto failed; see above" >&2
+		exit 0
+	fi
+fi
+
+global_config="$proto_home/.prototools"
+pinned() {
+	grep -qE "^$1[[:space:]]*=" "$global_config" 2>/dev/null
+}
+
+# Pins the exact version, not "lts": an alias would point at a version
+# that isn't installed as soon as a new LTS comes out.
+if ! pinned node; then
+	echo "  Installing Node.js LTS with proto as the global default"
+	proto install node lts --quiet
+	proto pin node lts --resolve --to global >/dev/null
+fi
+if ! pinned npm; then
+	echo "  Installing npm with proto as the global default"
+	proto pin npm bundled --to global >/dev/null
+fi
+# Pinned but missing (e.g. ~/.proto/tools cleaned up)
+proto install node --config-mode global --quiet
+proto install npm --config-mode global --quiet

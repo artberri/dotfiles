@@ -138,9 +138,15 @@ For a single repo, add `{"attribution": {"commit": "", "pr": ""}}` to its `.clau
 
 ### Agent skills
 
-`skills/list` names the third-party skills to have on every machine, one `source skill` pair per line (the source is a GitHub `owner/repo`). `./install skills` installs the missing ones for Claude Code in both config folders with the [skills CLI](https://skills.sh), pinned in `skills/setup` and run through `npx`. It needs Node: without it the step is skipped with a warning, so run `dot install skills` again once Node is installed. To update them, run `npx skills update -g`.
+`skills/list` names the third-party skills to have on every machine, one `source skill` pair per line (the source is a GitHub `owner/repo`). `./install skills` installs the missing ones for Claude Code in both config folders with the [skills CLI](https://skills.sh), pinned in `skills/setup` and run through `npx`. It uses proto's Node (see below): without it the step is skipped with a warning, so run `dot install proto skills`. To update them, run `npx skills update -g`.
 
 To add a skill, add its line to `skills/list` and run `dot install skills`. To remove one, delete its line and its folder from `~/.claude/skills/` and `~/.claude-personal/skills/`.
+
+### Node.js (proto)
+
+Node comes from [proto](https://moonrepo.dev/proto), never from apt or Homebrew, so no system-wide Node gets in the way of nvm or of a project's own version. `./install proto` installs proto (Homebrew on macOS, its official installer into `~/.proto` on Linux, without touching `~/.bashrc`) and, unless a default is already set, makes the current Node LTS and its bundled npm proto's global default in `~/.proto/.prototools`. That default only applies where no project pins a version: proto reads `.prototools`, `.nvmrc` and `.node-version`, and while `nvm use` is active, nvm's Node comes first on `PATH`. `extend.bashrc` puts proto's shims and binaries on `PATH`.
+
+The default is an exact version, so it doesn't change by itself. To move it to a newer LTS, run `proto install node lts` and `proto pin node lts --resolve --to global`.
 
 ### Bash everywhere
 

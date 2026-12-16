@@ -32,6 +32,14 @@ if [ "$(uname -s)" = Darwin ]; then
 	unset brew
 fi
 
+# proto (proto/): Node.js and other tools, at each project's pinned version.
+# Its shims must come before its bin folder.
+_proto_home="${PROTO_HOME:-${XDG_DATA_HOME:+$XDG_DATA_HOME/proto}}"
+_proto_home="${_proto_home:-$HOME/.proto}"
+path_prepend "$_proto_home/bin"
+path_prepend "$_proto_home/shims"
+unset _proto_home
+
 path_prepend "$HOME/.local/bin"
 path_prepend "$HOME/bin"
 export PATH

@@ -1,0 +1,3 @@
+# brew name          options (see ./install)
+# Not in apt: proto/setup installs it on Linux with the official installer.
+proto                cmd=proto  os=macos
