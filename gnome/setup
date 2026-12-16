@@ -20,46 +20,72 @@ esac
 
 changed=0
 
-# Run or raise: per-app shortcuts that switch back when pressed again
-# (gnome/run-or-raise.conf). Not in apt, so it comes from extensions.gnome.org,
-# in the release for this GNOME version. GNOME only loads a new extension
-# after logging out and in on Wayland, so it's checked by its folder, not
-# with gnome-extensions info.
-ror_uuid="run-or-raise@edvard.cz"
-ror_dir="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$ror_uuid"
-if [ ! -f "$ror_dir/metadata.json" ]; then
-	shell_version="$(gnome-shell --version 2>/dev/null | awk '{ print $3 }' | cut -d. -f1)"
-	info=""
-	if command -v curl >/dev/null 2>&1; then
-		info="$(curl -fsSL "https://extensions.gnome.org/extension-info/?uuid=$ror_uuid&shell_version=$shell_version" 2>/dev/null || true)"
-	fi
-	url="$(printf '%s\n' "$info" | grep -o '"download_url": *"/[^"]*"' | sed 's/.*"\(\/[^"]*\)"$/\1/' || true)"
-	if [ -z "$url" ]; then
-		echo "  Run or raise not available for GNOME $shell_version (or curl missing); skipping" >&2
-	else
-		echo "  Installing the Run or raise GNOME extension (log out and in to load it)"
+# Install a GNOME extension from extensions.gnome.org (none of ours are in
+# apt), in the release for this GNOME version, and enable it. GNOME only
+# loads a new extension after logging out and in on Wayland, so it's checked
+# by its folder, not with gnome-extensions info, and enabled through the
+# setting, which works before GNOME has loaded it.
+extensions_dir="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions"
+install_extension() {
+	local uuid="$1" name="$2" shell_version info url tmp enabled
+	if [ ! -f "$extensions_dir/$uuid/metadata.json" ]; then
+		shell_version="$(gnome-shell --version 2>/dev/null | awk '{ print $3 }' | cut -d. -f1)"
+		info=""
+		if command -v curl >/dev/null 2>&1; then
+			info="$(curl -fsSL "https://extensions.gnome.org/extension-info/?uuid=$uuid&shell_version=$shell_version" 2>/dev/null || true)"
+		fi
+		url="$(printf '%s\n' "$info" | grep -o '"download_url": *"/[^"]*"' | sed 's/.*"\(\/[^"]*\)"$/\1/' || true)"
+		if [ -z "$url" ]; then
+			echo "  $name not available for GNOME $shell_version (or curl missing); skipping" >&2
+			return 0
+		fi
+		echo "  Installing the $name GNOME extension (log out and in to load it)"
 		tmp="$(mktemp -d)"
-		curl -fsSL -o "$tmp/$ror_uuid.zip" "https://extensions.gnome.org$url"
-		gnome-extensions install --force "$tmp/$ror_uuid.zip"
+		curl -fsSL -o "$tmp/$uuid.zip" "https://extensions.gnome.org$url"
+		gnome-extensions install --force "$tmp/$uuid.zip"
 		rm -rf "$tmp"
 		changed=$((changed + 1))
 	fi
-fi
-# Enabled through the setting, which works before GNOME has loaded it
-if [ -f "$ror_dir/metadata.json" ]; then
 	enabled="$(gsettings get org.gnome.shell enabled-extensions)"
 	case "$enabled" in
-	*"'$ror_uuid'"*) ;;
+	*"'$uuid'"*) ;;
 	*)
 		case "$enabled" in
-		*"[]") enabled="['$ror_uuid']" ;;
-		*) enabled="${enabled%]}, '$ror_uuid']" ;;
+		*"[]") enabled="['$uuid']" ;;
+		*) enabled="${enabled%]}, '$uuid']" ;;
 		esac
-		echo "  Setting org.gnome.shell enabled-extensions: adding Run or raise"
+		echo "  Setting org.gnome.shell enabled-extensions: adding $name"
 		gsettings set org.gnome.shell enabled-extensions "$enabled"
 		changed=$((changed + 1))
 		;;
 	esac
+}
+
+# Run or raise: per-app shortcuts that switch back when pressed again
+# (gnome/run-or-raise.conf)
+install_extension run-or-raise@edvard.cz "Run or raise"
+
+# CHC-E: hot corners like on macOS. GNOME's own only opens the overview from
+# the top-left corner. Each corner and trigger is its own settings path, which
+# gsettings only reaches with the extension's schema folder, so they're set
+# here rather than in gnome/settings. Monitor 0 is the built-in display;
+# trigger 0 is pushing into the corner.
+chce_uuid="custom-hot-corners-extended@G-dH.github.com"
+install_extension "$chce_uuid" "CHC-E (hot corners)"
+chce_schemas="$extensions_dir/$chce_uuid/schemas"
+if [ -d "$chce_schemas" ]; then
+	while read -r corner action; do
+		target="org.gnome.shell.extensions.custom-hot-corners-extended.corner:/org/gnome/shell/extensions/custom-hot-corners-extended/monitor-0-$corner-0/"
+		current="$(gsettings --schemadir "$chce_schemas" get "$target" action)"
+		[ "$current" = "'$action'" ] && continue
+		echo "  Setting the $corner hot corner to $action"
+		gsettings --schemadir "$chce_schemas" set "$target" action "'$action'"
+		changed=$((changed + 1))
+	done <<'EOF'
+top-left toggle-overview
+top-right toggle-overview-app
+bottom-right show-desktop
+EOF
 fi
 
 while read -r schema key value || [ -n "$schema" ]; do
