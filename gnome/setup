@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+#
+# Apply the settings listed in gnome/settings. Only writes what differs, so
+# re-runs change nothing.
+
+set -euo pipefail
+
+[ "$DOTFILES_OS" = linux ] || exit 0
+command -v gsettings >/dev/null 2>&1 || exit 0
+
+# Outside a GNOME session (SSH, containers, other desktops) gsettings can't
+# reach the user's settings and would write to a throwaway in-memory backend.
+case "${XDG_CURRENT_DESKTOP:-}" in
+*GNOME*) ;;
+*)
+	echo "  Not in a GNOME session; skipping the GNOME settings"
+	exit 0
+	;;
+esac
+
+changed=0
+while read -r schema key value || [ -n "$schema" ]; do
+	case "$schema" in '' | '#'*) continue ;; esac
+
+	# The schema or key may be missing, e.g. without the Ubuntu Dock
+	if ! current="$(gsettings get "$schema" "$key" 2>/dev/null)"; then
+		echo "  $schema $key not available here; skipping" >&2
+		continue
+	fi
+	[ "$current" = "$value" ] && continue
+
+	echo "  Setting $schema $key = $value"
+	gsettings set "$schema" "$key" "$value"
+	changed=$((changed + 1))
+done <"$DOTFILES_DIR/gnome/settings"
+
+if [ "$changed" -eq 0 ]; then
+	echo "  GNOME settings already applied"
+fi

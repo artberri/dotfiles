@@ -1,0 +1,23 @@
+# GNOME settings applied by gnome/setup on every ./install (Linux, in a GNOME
+# session only).
+#
+# <schema>                                <key>                       <value>
+# Values are written the way `gsettings get` prints them (strings in single
+# quotes), and may contain spaces. Only settings that differ are written.
+
+# Middle-click pastes the selection (Ubuntu 26.04 turned it off by default)
+org.gnome.desktop.interface               gtk-enable-primary-paste    true
+
+# Appearance: dark, with a purple accent to match the Ghostty theme. Ubuntu's
+# Appearance panel sets the Yaru themes along with the accent.
+org.gnome.desktop.interface               color-scheme                'prefer-dark'
+org.gnome.desktop.interface               accent-color                'purple'
+org.gnome.desktop.interface               gtk-theme                   'Yaru-purple-dark'
+org.gnome.desktop.interface               icon-theme                  'Yaru-purple-dark'
+
+# Dock (Ubuntu Dock): at the bottom, auto-hiding, only as wide as its icons,
+# with large icons, like the macOS Dock
+org.gnome.shell.extensions.dash-to-dock   dock-position               'BOTTOM'
+org.gnome.shell.extensions.dash-to-dock   dock-fixed                  false
+org.gnome.shell.extensions.dash-to-dock   extend-height               false
+org.gnome.shell.extensions.dash-to-dock   dash-max-icon-size          64

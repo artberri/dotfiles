@@ -119,6 +119,12 @@ The built-in keyboard's remaps (Caps Lock → Backspace, right Cmd → Enter, fn
 
 To change a setting, edit `macos/defaults` (not System Settings, or the next `./install` puts it back).
 
+### GNOME settings (Linux)
+
+`gnome/settings` lists the GNOME settings every Ubuntu desktop gets: middle-click paste (off by default since Ubuntu 26.04), dark mode with a purple accent and the matching Yaru themes, and the Ubuntu Dock at the bottom, auto-hiding, only as wide as its icons, with large icons. `./install` applies them with `gsettings`, writing only the ones that differ, and only when run inside a GNOME session (not over SSH or in a container). A key that doesn't exist on the machine, such as the Dock's without the Ubuntu Dock, is skipped with a warning.
+
+To change a setting, edit `gnome/settings`, or find a setting you changed in Settings with `dconf dump /` and add it there.
+
 ### Claude Code
 
 `claude/` keeps [Claude Code](https://code.claude.com) the same on every machine, without publishing anything private:
