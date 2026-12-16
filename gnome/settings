@@ -25,3 +25,7 @@ org.gnome.shell.extensions.dash-to-dock   dash-max-icon-size          64
 # Show Apps also on Hyper+P, the Corne's outer right thumb key, which opens
 # Raycast on macOS
 org.gnome.shell.keybindings               toggle-application-view     ['<Super>a', '<Shift><Control><Alt><Super>p']
+
+# The window switcher also on Hyper+Space (Corne: left middle thumb held + the
+# bottom-left corner key), which runs AltTab on macOS
+org.gnome.desktop.wm.keybindings          switch-windows              ['<Alt>Tab', '<Shift><Control><Alt><Super>space']
