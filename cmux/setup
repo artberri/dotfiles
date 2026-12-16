@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+#
+# Install cmux TUI on Linux (on macOS the cmux app comes from cmux/packages).
+# Not in apt: uses its official installer, into ~/.cmux/bin without sudo, on
+# its default Linux channel (cmux NEXT builds, like the macOS app here). Only
+# installs when missing; cmux updates itself from there.
+
+set -euo pipefail
+
+[ "$DOTFILES_OS" = linux ] || exit 0
+
+install_root="${CMUX_INSTALL:-$HOME/.cmux}"
+bin_dir="$install_root/bin"
+[ -x "$bin_dir/cmux" ] && exit 0
+
+if ! command -v curl >/dev/null 2>&1; then
+	echo "  cmux TUI not installed and curl is missing; skipping" >&2
+	exit 0
+fi
+
+echo "  Installing cmux TUI with its official installer into ~/${bin_dir#"$HOME"/}"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+# With its bin folder already on PATH, the installer doesn't add a PATH line to
+# ~/.bashrc; extend.bashrc puts it there instead.
+if ! curl -fsSL https://cmux.com/tui/install.sh -o "$tmp/install.sh" ||
+	! output="$(PATH="$bin_dir:$PATH" sh "$tmp/install.sh" 2>&1)"; then
+	printf '%s\n' "${output:-}" >&2
+	echo "  Installing cmux TUI failed; see above" >&2
+fi

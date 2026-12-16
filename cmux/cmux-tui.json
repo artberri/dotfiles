@@ -1,0 +1,13 @@
+{
+	"keys": {
+		"new-tab": ["t", "alt+t"],
+		"close-tab": ["x", "alt+w"],
+		"new-workspace": ["W", "alt+N"],
+		"split-right": ["%", "alt+d"],
+		"split-down": ["\"", "alt+D"],
+		"prev-tab": ["backtab", "alt+u"],
+		"next-tab": ["tab", "alt+o"],
+		"prev-workspace": ["(", "alt+{", "alt+i"],
+		"next-workspace": ["w", ")", "alt+}", "alt+K"]
+	}
+}

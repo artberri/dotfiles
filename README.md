@@ -80,11 +80,13 @@ Settings that differ by OS live in `ghostty/macos.conf` and `ghostty/linux.conf`
 
 On macOS, `~/Library/Application Support/com.mitchellh.ghostty/config` is loaded after the shared config, so it can hold per-machine overrides.
 
-### cmux (macOS)
+### cmux
 
 On macOS I use [cmux](https://www.cmux.dev) as my terminal instead of Ghostty. `./install cmux` installs it (Homebrew cask) and links `cmux/cmux.json` to `~/.config/cmux/cmux.json`. Settings in that file override the ones in cmux's Settings window, which stay on the machine. Terminal settings (font, theme, keybinds) come from the Ghostty config above.
 
 To open cmux from anywhere, give it a [Raycast](#raycast-macos) hotkey: Hyper+F.
+
+On Linux, `./install cmux` installs [cmux TUI](https://cmux.com/docs/tui), the terminal version of cmux, and every Ghostty window opens it (a plain login shell when it isn't installed; quit it with Ctrl+B D). It uses the official installer, into `~/.cmux/bin` without sudo, on its default Linux channel (cmux NEXT builds), and leaves `~/.bashrc` alone (`extend.bashrc` adds it to `PATH`); cmux updates itself from there. `cmux/cmux-tui.json` (linked to `~/.config/cmux/cmux-tui.json`) adds an Alt shortcut to each action, and `ghostty/linux.conf` makes the Mac cmux keys send them: the Corne's Linux mode turns Cmd into Ctrl, and cmux TUI doesn't bind plain Ctrl keys. So Ctrl+T new tab, Ctrl+W close tab, Ctrl+N new workspace, Ctrl+D and Ctrl+Shift+D split right and down, Ctrl+U/O previous and next tab, Ctrl+I/K previous and next workspace. In Ghostty those keys no longer reach the shell (Ctrl+W, Ctrl+U and Ctrl+K stop editing the line, Ctrl+D stops closing it). cmux TUI's own Ctrl+B prefix keys still work.
 
 ### Raycast (macOS)
 

@@ -2,3 +2,7 @@
 # cmux only reads this file (it writes the template when it's missing), so it
 # can be linked directly. It also reads Ghostty's config (see ghostty/).
 cmux.json    .config/cmux/cmux.json        macos
+# cmux TUI on Linux. Strict JSON: no comments, and an unknown top-level key
+# makes it ignore the whole file. Each action keeps its Ctrl-b defaults and
+# adds the Alt chord that ghostty/linux.conf sends for the Mac cmux key.
+cmux-tui.json    .config/cmux/cmux-tui.json    linux

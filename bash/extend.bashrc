@@ -40,6 +40,9 @@ path_prepend "$_proto_home/bin"
 path_prepend "$_proto_home/shims"
 unset _proto_home
 
+# cmux TUI on Linux (cmux/), installed into ~/.cmux/bin
+path_prepend "$HOME/.cmux/bin"
+
 path_prepend "$HOME/.local/bin"
 path_prepend "$HOME/bin"
 export PATH
