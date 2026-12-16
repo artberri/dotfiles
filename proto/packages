@@ -1,3 +1,6 @@
 # brew name          options (see ./install)
 # Not in apt: proto/setup installs it on Linux with the official installer.
 proto                cmd=proto  os=macos
+# Node's official Linux builds, which proto installs, need it; minimal
+# installs (e.g. the ubuntu:24.04 image) lack it.
+libatomic1           os=linux
