@@ -19,6 +19,49 @@ case "${XDG_CURRENT_DESKTOP:-}" in
 esac
 
 changed=0
+
+# Run or raise: per-app shortcuts that switch back when pressed again
+# (gnome/run-or-raise.conf). Not in apt, so it comes from extensions.gnome.org,
+# in the release for this GNOME version. GNOME only loads a new extension
+# after logging out and in on Wayland, so it's checked by its folder, not
+# with gnome-extensions info.
+ror_uuid="run-or-raise@edvard.cz"
+ror_dir="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$ror_uuid"
+if [ ! -f "$ror_dir/metadata.json" ]; then
+	shell_version="$(gnome-shell --version 2>/dev/null | awk '{ print $3 }' | cut -d. -f1)"
+	info=""
+	if command -v curl >/dev/null 2>&1; then
+		info="$(curl -fsSL "https://extensions.gnome.org/extension-info/?uuid=$ror_uuid&shell_version=$shell_version" 2>/dev/null || true)"
+	fi
+	url="$(printf '%s\n' "$info" | grep -o '"download_url": *"/[^"]*"' | sed 's/.*"\(\/[^"]*\)"$/\1/' || true)"
+	if [ -z "$url" ]; then
+		echo "  Run or raise not available for GNOME $shell_version (or curl missing); skipping" >&2
+	else
+		echo "  Installing the Run or raise GNOME extension (log out and in to load it)"
+		tmp="$(mktemp -d)"
+		curl -fsSL -o "$tmp/$ror_uuid.zip" "https://extensions.gnome.org$url"
+		gnome-extensions install --force "$tmp/$ror_uuid.zip"
+		rm -rf "$tmp"
+		changed=$((changed + 1))
+	fi
+fi
+# Enabled through the setting, which works before GNOME has loaded it
+if [ -f "$ror_dir/metadata.json" ]; then
+	enabled="$(gsettings get org.gnome.shell enabled-extensions)"
+	case "$enabled" in
+	*"'$ror_uuid'"*) ;;
+	*)
+		case "$enabled" in
+		*"[]") enabled="['$ror_uuid']" ;;
+		*) enabled="${enabled%]}, '$ror_uuid']" ;;
+		esac
+		echo "  Setting org.gnome.shell enabled-extensions: adding Run or raise"
+		gsettings set org.gnome.shell enabled-extensions "$enabled"
+		changed=$((changed + 1))
+		;;
+	esac
+fi
+
 while read -r schema key value || [ -n "$schema" ]; do
 	case "$schema" in '' | '#'*) continue ;; esac
 

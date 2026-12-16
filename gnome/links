@@ -1,0 +1,4 @@
+# source               target (relative to $HOME)                OS
+# Run or raise only writes its shortcuts file when it's missing, so it can be
+# linked directly.
+run-or-raise.conf      .config/run-or-raise/shortcuts.conf        linux

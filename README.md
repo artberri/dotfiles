@@ -125,6 +125,8 @@ To change a setting, edit `macos/defaults` (not System Settings, or the next `./
 
 To change a setting, edit `gnome/settings`, or find a setting you changed in Settings with `dconf dump /` and add it there.
 
+**App shortcuts:** the [Run or raise](https://github.com/CZ-NIC/run-or-raise) extension gives apps their own key, like Raycast's hotkeys on macOS: Hyper+F opens Ghostty or switches to it, and pressed again in Ghostty goes back to the previous app. `./install gnome` installs it from extensions.gnome.org (the release for the running GNOME; not in apt), turns it on, and links its shortcuts from `gnome/run-or-raise.conf` to `~/.config/run-or-raise/shortcuts.conf`. GNOME loads a newly installed extension only after logging out and back in. After editing the shortcuts, turn the extension off and on (`gnome-extensions disable run-or-raise@edvard.cz`, then `enable`) to reload them.
+
 ### Claude Code
 
 `claude/` keeps [Claude Code](https://code.claude.com) the same on every machine, without publishing anything private:
