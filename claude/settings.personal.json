@@ -11,5 +11,12 @@
 	},
 	"enabledPlugins": {
 		"clangd-lsp@claude-plugins-official": true
+	},
+	"pluginConfigs": {
+		"sideline@inline": {
+			"options": {
+				"background": "#1e1e3f"
+			}
+		}
 	}
 }
