@@ -4,3 +4,5 @@
 # loaded afterwards and works as a per-machine override.
 config                     .config/ghostty/config
 themes/shades-of-purple    .config/ghostty/themes/shades-of-purple
+macos.conf                 .config/ghostty/os.conf    macos
+linux.conf                 .config/ghostty/os.conf    linux

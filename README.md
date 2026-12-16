@@ -76,6 +76,8 @@ Where apt doesn't have it, starship is installed with its [official installer](h
 
 [Ghostty](https://ghostty.org) is the terminal on Linux, and its config also drives cmux on macOS. `./install ghostty` installs it (Homebrew cask on macOS, apt on Ubuntu 26.04+), links its config and theme into `~/.config/ghostty/`, and installs FiraCode Nerd Font if no installed font provides it (Homebrew cask on macOS, the official [Nerd Fonts](https://www.nerdfonts.com) release into `~/.local/share/fonts` on Linux).
 
+Settings that differ by OS live in `ghostty/macos.conf` and `ghostty/linux.conf`; the one for the current OS is linked as `~/.config/ghostty/os.conf` and loaded last. The font size is one of them: macOS maps points to 72 dpi and Linux to 96, so the same size looks bigger on Linux.
+
 On macOS, `~/Library/Application Support/com.mitchellh.ghostty/config` is loaded after the shared config, so it can hold per-machine overrides.
 
 ### cmux (macOS)
