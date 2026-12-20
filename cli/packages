@@ -3,3 +3,5 @@
 gh                   cmd=gh
 ripgrep              cmd=rg
 wget                 cmd=wget
+# wl-copy/wl-paste, so scripts and agents can use the Wayland clipboard.
+wl-clipboard         cmd=wl-copy  os=linux
