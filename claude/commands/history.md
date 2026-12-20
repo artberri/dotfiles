@@ -1,4 +1,4 @@
-Please read my global conversation history from ~/.claude/history.jsonl and present it in an easy-to-scan format.
+Please read my global conversation history from `history.jsonl` in the Claude Code config folder (`$CLAUDE_CONFIG_DIR` if set, else `~/.claude`) and present it in an easy-to-scan format.
 
 For each conversation, show:
 - Entry number
@@ -7,12 +7,12 @@ For each conversation, show:
 - First 60-80 characters of the conversation topic
 - Session ID (if available)
 
-IMPORTANT: Format as a plain text table with properly padded columns (NOT markdown tables).
+Format each table as plain text with padded columns, not as a Markdown table.
 
 Focus on the most recent 10 conversations in the first table. If there are more, show another 5-7 in an "Additional Recent Conversations" table.
 
 At the end, include:
 ---
 💡 Tip: Resume any conversation by running:
-- claude --resume 
+- claude --resume <session-id> to resume that session
 - claude --resume to see an interactive list of recent sessions
