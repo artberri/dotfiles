@@ -5,3 +5,6 @@ ripgrep              cmd=rg
 wget                 cmd=wget
 # wl-copy/wl-paste, so scripts and agents can use the Wayland clipboard.
 wl-clipboard         cmd=wl-copy  os=linux
+# Image conversion and terminal image previews (macOS has sips and Quick Look).
+imagemagick          os=linux
+chafa                cmd=chafa    os=linux
