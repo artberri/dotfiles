@@ -1,0 +1,3 @@
+# brew name          options (see ./install)
+# Quick Look for Files: Space previews the selected file, as in Finder.
+gnome-sushi          os=linux
