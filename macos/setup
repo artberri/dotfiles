@@ -36,6 +36,23 @@ while read -r domain key type value || [ -n "$domain" ]; do
 	esac
 done <"$DOTFILES_DIR/macos/defaults"
 
+# Print Screen opens the screenshot and recording toolbar (like ⌘⇧5): it's
+# the Corne's outer left thumb key, which macOS sees as F13. Shortcuts are
+# nested dictionaries that macos/defaults can't hold. 184 is the toolbar's
+# id; its parameters are the character (65535 = none), the key code
+# (105 = F13) and the modifiers (8388608 = function key).
+hotkeys="$(defaults export com.apple.symbolichotkeys - 2>/dev/null || true)"
+screenshot_enabled="$(printf '%s' "$hotkeys" | plutil -extract AppleSymbolicHotKeys.184.enabled raw -o - - 2>/dev/null || true)"
+screenshot_keys="$(printf '%s' "$hotkeys" | plutil -extract AppleSymbolicHotKeys.184.value.parameters json -o - - 2>/dev/null || true)"
+if [ "$screenshot_enabled" != true ] || [ "$screenshot_keys" != "[65535,105,8388608]" ]; then
+	echo "  Setting the screenshot toolbar shortcut to Print Screen (F13)"
+	defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 184 \
+		'<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>105</integer><integer>8388608</integer></array><key>type</key><string>standard</string></dict></dict>'
+	# Apply it now instead of at the next login
+	/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u 2>/dev/null || true
+	changed=$((changed + 1))
+fi
+
 for app in $(printf '%s\n' $restart | sort -u); do
 	killall "$app" 2>/dev/null || true
 done
