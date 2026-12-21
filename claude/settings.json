@@ -1,4 +1,8 @@
 {
+	"attribution": {
+		"commit": "",
+		"pr": ""
+	},
 	"tui": "fullscreen",
 	"voiceEnabled": true,
 	"voice": {
