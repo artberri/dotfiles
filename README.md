@@ -37,7 +37,7 @@ The whole setup, in order. Steps 1–4 get the files in place; the rest are the 
 5. **Git identities.** Add `includeIf` blocks to `~/.gitconfig`, one per identity, and one for `~/.dotfiles` itself ([example](#machine-specific-config)). Until a repo has an email, git refuses to commit there (`user.useConfigOnly`) rather than making one up from the hostname.
 6. **Commit signing**: import or create the GPG keys and point each identity at its key ([steps](#commit-signing-on-a-new-machine)).
 7. **Machine-specific shell config** (work aliases, tool paths…) goes in `~/.bashrc.local`; extra SSH hosts in `~/.ssh/config`.
-8. **macOS only:** open Karabiner-Elements once and allow what it asks for (driver, input monitoring), or the remaps won't apply. Log out and in once so all [macOS settings](#macos-settings) apply.
+8. **macOS only:** open Karabiner-Elements once and allow what it asks for (driver, input monitoring), or the remaps won't apply. Log out and in once so all [macOS settings](#macos-settings) apply. If the Mac stays plugged in most of the time, set the charge limit to 80% in System Settings → Battery → ⓘ next to Charging (Ajustes de carga): it can't be set from a script.
 9. **Check:** `dot doctor` should say *all good*. It checks links, packages, the repo's sync with GitHub, and that every identity has an email and a usable signing key.
 
 ## Installation
