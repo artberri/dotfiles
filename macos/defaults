@@ -27,6 +27,15 @@ com.apple.driver.AppleBluetoothMultitouch.trackpad  Clicking         bool     tr
 com.apple.dock               autohide                                bool     true
 com.apple.dock               tilesize                                int      72
 com.apple.dock               show-recents                            bool     false
+# Hot corners like on GNOME (see gnome/setup): top-left Mission Control,
+# top-right the current app's windows, bottom-right the desktop. Values:
+# 2 Mission Control, 3 App Exposé, 4 Desktop; modifier 0 = no key held.
+com.apple.dock               wvous-tl-corner                         int      2
+com.apple.dock               wvous-tl-modifier                       int      0
+com.apple.dock               wvous-tr-corner                         int      3
+com.apple.dock               wvous-tr-modifier                       int      0
+com.apple.dock               wvous-br-corner                         int      4
+com.apple.dock               wvous-br-modifier                       int      0
 
 # Finder: path bar, no status bar, icon view, new windows open Recents,
 # always show file extensions
