@@ -1,0 +1,3 @@
+# brew name    options (see ./install)
+# macOS only: Linux uses GNOME's search and the Run or raise extension.
+raycast        os=macos

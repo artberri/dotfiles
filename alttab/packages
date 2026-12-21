@@ -1,0 +1,3 @@
+# brew name    options (see ./install)
+# macOS only: GNOME has its own window switcher (see gnome/settings).
+alt-tab        os=macos

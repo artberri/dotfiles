@@ -90,13 +90,13 @@ On Linux, `./install cmux` installs [cmux TUI](https://cmux.com/docs/tui), the t
 
 ### Raycast (macOS)
 
-[Raycast](https://www.raycast.com) opens apps with hotkeys. Its own hotkey is Hyper+P (the Corne's outer right thumb key): set it in Settings → General → Raycast Hotkey, and leave Raycast's Hyper Key option off, since the Corne already sends a real Hyper. To open or switch to cmux, give it a hotkey: Hyper+F. Raycast keeps app hotkeys in its own settings, not in this repo, so set it again on each new Mac: open Raycast, type `cmux`, press ⌘K, choose Configure Command, then Hotkey (Hyper is Ctrl+Opt+Cmd+Shift, shown as ✦).
+[Raycast](https://www.raycast.com) opens apps with hotkeys; `./install raycast` installs it (Homebrew cask). Its own hotkey is Hyper+P (the Corne's outer right thumb key): set it in Settings → General → Raycast Hotkey, and leave Raycast's Hyper Key option off, since the Corne already sends a real Hyper. To open or switch to cmux, give it a hotkey: Hyper+F. Raycast keeps app hotkeys in its own settings, not in this repo, so set it again on each new Mac: open Raycast, type `cmux`, press ⌘K, choose Configure Command, then Hotkey (Hyper is Ctrl+Opt+Cmd+Shift, shown as ✦).
 
 Karabiner's own Hyper+letter app shortcuts are in `karabiner/config/assets/complex_modifications/artberri.json`.
 
 ### AltTab (macOS)
 
-[AltTab](https://alt-tab.app) switches between windows, like Alt+Tab on Linux and Windows. It keeps its settings on the machine, so on each new Mac set its shortcut to Hyper+Space (hold the Corne's middle left thumb key and press Space). GNOME uses the same key for its window switcher (see [GNOME settings](#gnome-settings-linux)).
+[AltTab](https://alt-tab.app) switches between windows, like Alt+Tab on Linux and Windows; `./install alttab` installs it (Homebrew cask). It keeps its settings on the machine, so on each new Mac set its shortcut to Hyper+Space (hold the Corne's middle left thumb key and press Space). GNOME uses the same key for its window switcher (see [GNOME settings](#gnome-settings-linux)).
 
 ### Editor defaults
 
