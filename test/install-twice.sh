@@ -33,7 +33,9 @@ if [ -n "$changes" ]; then
 fi
 
 # Interactive login shells, as a terminal would start them. Noise about job
-# control is expected without a TTY.
+# control is expected without a TTY. "Failed to create stream fd" is systemd-cat
+# without a journal, as in containers: on Ubuntu 26.04 gnome-sushi pulls in
+# im-config, whose /etc/profile.d script logs through it.
 shells="/bin/bash"
 if [ "$(command -v bash)" != /bin/bash ]; then
 	shells="$shells $(command -v bash)"
@@ -41,7 +43,7 @@ fi
 status=0
 for shell in $shells; do
 	errors="$("$shell" -lic true 2>&1 >/dev/null |
-		grep -vE 'job control|terminal process group|setpgid|Inappropriate ioctl' || true)"
+		grep -vE 'job control|terminal process group|setpgid|Inappropriate ioctl|Failed to create stream fd' || true)"
 	if [ -n "$errors" ]; then
 		echo "::error::$shell printed errors while loading the shell config:"
 		printf '%s\n' "$errors"
