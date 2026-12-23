@@ -16,5 +16,47 @@
 		"skill-creator@claude-plugins-official": true,
 		"typescript-lsp@claude-plugins-official": false,
 		"frontend-design@claude-plugins-official": true
+	},
+	"hooks": {
+		"SessionStart": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "\"$HOME/.local/bin/cmux-tab-title\" claude-start >/dev/null 2>&1 || true"
+					}
+				]
+			}
+		],
+		"UserPromptSubmit": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "\"$HOME/.local/bin/cmux-tab-title\" claude >/dev/null 2>&1 || true"
+					}
+				]
+			}
+		],
+		"Stop": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "\"$HOME/.local/bin/cmux-tab-title\" claude >/dev/null 2>&1 || true"
+					}
+				]
+			}
+		],
+		"SessionEnd": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "\"$HOME/.local/bin/cmux-tab-title\" clear >/dev/null 2>&1 || true"
+					}
+				]
+			}
+		]
 	}
 }

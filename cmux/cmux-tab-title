@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+#
+# Name the current cmux TUI tab after what runs in it. Called from the shell
+# (bash/extend.bashrc) and from Claude Code hooks (claude/settings.json). Never
+# touches a tab name it didn't set, and does nothing outside cmux TUI.
+
+set -euo pipefail
+
+[ -n "${CMUX_TUI_CLI:-}" ] && [ -n "${CMUX_TUI_TERMINAL_ID:-}" ] || exit 0
+command -v jq >/dev/null 2>&1 || exit 0
+case "${CLAUDE_CODE_ENTRYPOINT:-}" in sdk*) exit 0 ;; esac
+
+state_dir="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/cmux-tab-title-$(id -u)"
+state="$state_dir/$CMUX_TUI_TERMINAL_ID"
+[ -d "$state_dir" ] || mkdir -m 700 "$state_dir"
+
+tab_name() {
+	"$CMUX_TUI_CLI" --json tab caller show | jq -r '.name // empty'
+}
+
+terminal_title() {
+	"$CMUX_TUI_CLI" --json terminal caller show |
+		jq -r '.title // "" | sub("^[^\\p{L}\\p{N}./~]+"; "") | if length > 20 then .[:19] + "…" else . end'
+}
+
+rename_tab() {
+	"$CMUX_TUI_CLI" --quiet tab caller rename --name "$1" >/dev/null
+}
+
+is_ours() {
+	local current
+	current="$(tab_name)"
+	[ -z "$current" ] || { [ -f "$state" ] && [ "$current" = "$(cat "$state")" ]; }
+}
+
+set_name() {
+	[ -n "$1" ] || return 0
+	if is_ours; then
+		printf '%s' "$1" >"$state"
+		rename_tab "$1"
+	else
+		rm -f "$state"
+	fi
+}
+
+# Only when the Claude account doesn't match the folder: cmux's sidebar already
+# shows the folder's icon.
+account_icon() {
+	local account=💼 folder='' work="${WORK_DIRECTORY:-/dev/null}"
+	case "${CLAUDE_CONFIG_DIR:-}" in *.claude-personal | *.claude-personal/) account=🏠 ;; esac
+	case "${CLAUDE_PROJECT_DIR:-$PWD}/" in
+	"${work%/}/"*) folder=💼 ;;
+	"$HOME/Pets/"* | "$HOME/.dotfiles/"*) folder=🏠 ;;
+	esac
+	[ "$account" = "$folder" ] || printf '%s ' "$account"
+}
+
+case "${1:-}" in
+shell)
+	[ -f "$state" ] || set_name "$(terminal_title)"
+	;;
+claude-start)
+	set_name "$(account_icon)Claude"
+	;;
+claude)
+	title="$(terminal_title)"
+	set_name "$(account_icon)${title:-Claude}"
+	;;
+clear)
+	[ -f "$state" ] || exit 0
+	if is_ours; then rename_tab ""; fi
+	rm -f "$state"
+	;;
+*)
+	echo "Usage: cmux-tab-title shell|claude-start|claude|clear" >&2
+	exit 2
+	;;
+esac

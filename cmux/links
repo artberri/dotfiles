@@ -6,3 +6,5 @@ cmux.json    .config/cmux/cmux.json        macos
 # makes it ignore the whole file. Each action keeps its Ctrl-b defaults and
 # adds the Alt chord that ghostty/linux.conf sends for the Mac cmux key.
 cmux-tui.json    .config/cmux/cmux-tui.json    linux
+# Names tabs after what runs in them; ~/.local/bin is on PATH.
+cmux-tab-title    .local/bin/cmux-tab-title    linux

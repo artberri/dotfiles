@@ -277,6 +277,58 @@ fi
 # zoxide hooks into PROMPT_COMMAND, so initialise it after starship
 command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init bash)"
 
+# --- cmux TUI ----------------------------------------------------------------
+
+# Name the workspace after the project folder: 💼 for projects in
+# WORK_DIRECTORY (set in ~/.bashrc.local), 🏠 for personal ones. Names set by
+# hand stay.
+if [ -n "${CMUX_TUI_CLI:-}" ] && command -v jq >/dev/null 2>&1; then
+	_cmux_name_workspace() {
+		[ "$PWD" != "${_cmux_last_pwd:-}" ] || return 0
+		_cmux_last_pwd=$PWD
+		local icon project current work="${WORK_DIRECTORY:-/dev/null}"
+		work="${work%/}"
+		case "$PWD/" in
+		"$work/"?*) icon='💼' project=${PWD#"$work/"} ;;
+		"$HOME/Pets/"?*) icon='🏠' project=${PWD#"$HOME/Pets/"} ;;
+		"$HOME/.dotfiles/"*) icon='🏠' project=dotfiles ;;
+		*) return 0 ;;
+		esac
+		project="$icon ${project%%/*}"
+		current=$("$CMUX_TUI_CLI" --json workspace caller show 2>/dev/null | jq -r '.name // empty')
+		case "$current" in
+		"$project") ;;
+		workspace-[0-9]* | '💼 '* | '🏠 '*)
+			"$CMUX_TUI_CLI" --quiet workspace caller rename --name "$project" >/dev/null 2>&1 || true
+			;;
+		esac
+	}
+	PROMPT_COMMAND="${PROMPT_COMMAND:+${PROMPT_COMMAND%;}; }_cmux_name_workspace"
+fi
+
+# Show the running command as the tab's name once it has run for a second.
+if [ -n "${CMUX_TUI_TERMINAL_ID:-}" ] && [ -x "$HOME/.local/bin/cmux-tab-title" ]; then
+	_cmux_tab_dir="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/cmux-tab-title-$(id -u)"
+	_cmux_tab_state="$_cmux_tab_dir/$CMUX_TUI_TERMINAL_ID"
+	[ -d "$_cmux_tab_dir" ] || mkdir -m 700 "$_cmux_tab_dir"
+	_cmux_tab_started() {
+		local token="$$.$RANDOM$RANDOM"
+		printf '%s' "$token" >"$_cmux_tab_state.run"
+		(
+			sleep 1
+			[ "$(cat "$_cmux_tab_state.run")" = "$token" ] || exit 0
+			"$HOME/.local/bin/cmux-tab-title" shell
+			[ "$(cat "$_cmux_tab_state.run")" = "$token" ] || "$HOME/.local/bin/cmux-tab-title" clear
+		) </dev/null >/dev/null 2>&1 &
+	}
+	_cmux_tab_idle() {
+		: >"$_cmux_tab_state.run"
+		[ ! -f "$_cmux_tab_state" ] || "$HOME/.local/bin/cmux-tab-title" clear >/dev/null 2>&1 || true
+	}
+	PS0="${PS0:-}\$(_cmux_tab_started)"
+	PROMPT_COMMAND="${PROMPT_COMMAND:+${PROMPT_COMMAND%;}; }_cmux_tab_idle"
+fi
+
 # --- Claude Code -------------------------------------------------------------
 
 # No "Co-Authored-By: Claude" / "Generated with Claude Code" lines in repos

@@ -14,13 +14,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: ShellCheck
-        run: shellcheck -S warning install */setup dot/dot bash/extend.bashrc test/*.sh
+        run: shellcheck -S warning install */setup dot/dot cmux/cmux-tab-title bash/extend.bashrc test/*.sh
       - name: shfmt
         run: |
           curl -fsSL -o "$RUNNER_TEMP/shfmt" \
             https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_linux_amd64
           chmod +x "$RUNNER_TEMP/shfmt"
-          "$RUNNER_TEMP/shfmt" -d install */setup dot/dot bash/extend.bashrc test/*.sh
+          "$RUNNER_TEMP/shfmt" -d install */setup dot/dot cmux/cmux-tab-title bash/extend.bashrc test/*.sh
 
   linux:
     runs-on: ubuntu-26.04
