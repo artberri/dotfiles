@@ -6,6 +6,7 @@ copy-on-select = clipboard
 # In bytes
 scrollback-limit = 30000000
 mouse-hide-while-typing = true
+desktop-notifications = false
 window-save-state = always
 
 # Free these up before rebinding them below
