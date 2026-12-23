@@ -19,6 +19,8 @@ AGENTS.md wins where they disagree.
 
 - Indent with tabs, except where a format requires spaces (YAML) or the
   project says otherwise.
+- Don't add comments to code by default. Follow what similar code in the repo
+  does, and ask first if something seems to really need one.
 - Shell scripts: Bash that also runs on macOS's `/bin/bash` 3.2 unless the
   project says otherwise, `set -euo pipefail`, quoted variables, clean under
   ShellCheck and shfmt.
