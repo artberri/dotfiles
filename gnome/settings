@@ -29,3 +29,11 @@ org.gnome.shell.keybindings               toggle-application-view     ['<Super>a
 # The window switcher also on Hyper+Space (Corne: left middle thumb held + the
 # bottom-left corner key), which runs AltTab on macOS
 org.gnome.desktop.wm.keybindings          switch-windows              ['<Alt>Tab', '<Shift><Control><Alt><Super>space']
+
+# Super+Left/Right move the window to the monitor on that side. Ubuntu's Tiling
+# Assistant uses those keys to tile to half the screen, so it keeps only the
+# numeric keypad ones.
+org.gnome.shell.extensions.tiling-assistant  tile-left-half           ['<Super>KP_4']
+org.gnome.shell.extensions.tiling-assistant  tile-right-half          ['<Super>KP_6']
+org.gnome.desktop.wm.keybindings          move-to-monitor-left        ['<Super>Left']
+org.gnome.desktop.wm.keybindings          move-to-monitor-right       ['<Super>Right']
