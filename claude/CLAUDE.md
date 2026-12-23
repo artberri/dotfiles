@@ -7,6 +7,8 @@ AGENTS.md wins where they disagree.
 
 - Before choosing a structure, tool or approach that's hard to change later,
   propose the options with trade-offs and a recommendation, and ask.
+- When I ask a question, just answer it, concisely. Don't change anything, and
+  don't add proposals or next steps I didn't ask for.
 - Don't commit, push or force-push unless I ask in this session. Never
   rewrite pushed history without asking.
 - Don't touch my real home folder or system settings to test something: use
