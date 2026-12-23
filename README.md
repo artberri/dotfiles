@@ -135,6 +135,8 @@ To change a setting, edit `gnome/settings`, or find a setting you changed in Set
 
 **Hot corners:** the [CHC-E](https://github.com/G-dH/custom-hot-corners-extended) extension sets them up like on macOS: top-left shows all windows, top-right the current app's windows, bottom-right the desktop, on the built-in display. `./install gnome` installs it the same way as Run or raise and sets the three corners; change them in the list in `gnome/setup` (action names are in the extension's `src/prefs/actionList.js`), or try others in its preferences first.
 
+**Window switcher:** the [AATWS](https://github.com/G-dH/advanced-alttab-window-switcher) extension makes Alt+Tab and Hyper+Space show only the windows on the monitor with the focused window. `./install gnome` installs it the same way and sets both options; change them in the list in `gnome/setup`.
+
 ### Claude Code
 
 `claude/` keeps [Claude Code](https://code.claude.com) the same on every machine, without publishing anything private:

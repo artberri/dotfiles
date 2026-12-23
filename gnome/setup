@@ -88,6 +88,26 @@ bottom-right show-desktop
 EOF
 fi
 
+# AATWS: the window switcher shows only the current monitor's windows, which
+# GNOME's own can't do. Filter 3 is the monitor; popup monitor 2 is the one
+# with the focused window (the default, 1, is always the primary).
+aatws_uuid="advanced-alt-tab@G-dH.github.com"
+install_extension "$aatws_uuid" "AATWS (window switcher)"
+aatws_schemas="$extensions_dir/$aatws_uuid/schemas"
+if [ -d "$aatws_schemas" ]; then
+	aatws_schema="org.gnome.shell.extensions.advanced-alt-tab-window-switcher"
+	while read -r key value; do
+		current="$(gsettings --schemadir "$aatws_schemas" get "$aatws_schema" "$key")"
+		[ "$current" = "$value" ] && continue
+		echo "  Setting the window switcher's $key to $value"
+		gsettings --schemadir "$aatws_schemas" set "$aatws_schema" "$key" "$value"
+		changed=$((changed + 1))
+	done <<'EOF'
+win-switcher-popup-filter 3
+switcher-popup-monitor 2
+EOF
+fi
+
 while read -r schema key value || [ -n "$schema" ]; do
 	case "$schema" in '' | '#'*) continue ;; esac
 
