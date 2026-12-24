@@ -32,7 +32,10 @@ org.gnome.desktop.wm.keybindings          switch-windows              ['<Alt>Tab
 
 # Super+Left/Right move the window to the monitor on that side. Ubuntu's Tiling
 # Assistant uses those keys to tile to half the screen, so it keeps only the
-# numeric keypad ones.
+# numeric keypad ones. GNOME's own tiling uses them too, and wins over moving
+# to the monitor, so it's off.
+org.gnome.mutter.keybindings              toggle-tiled-left           @as []
+org.gnome.mutter.keybindings              toggle-tiled-right          @as []
 org.gnome.shell.extensions.tiling-assistant  tile-left-half           ['<Super>KP_4']
 org.gnome.shell.extensions.tiling-assistant  tile-right-half          ['<Super>KP_6']
 org.gnome.desktop.wm.keybindings          move-to-monitor-left        ['<Super>Left']
