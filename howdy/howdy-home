@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export LC_ALL=C
+
+program=/usr/local/sbin/howdy-home
+uuid_file=/etc/howdy-home.uuid
+howdy_config=/etc/howdy/config.ini
+dispatcher=/etc/NetworkManager/dispatcher.d/90-howdy-home
+unit=/etc/systemd/system/howdy-home.service
+
+die() {
+	echo "howdy-home: $*" >&2
+	exit 1
+}
+
+usage() {
+	cat <<-EOF
+		Usage: howdy-home <command>
+
+		  install [uuid]  keep face unlock on only on this Wi-Fi (default: the current one)
+		  uninstall       remove the automation, leaving face unlock as it is now
+		  update          turn face unlock on at home, off anywhere else
+		  off             turn face unlock off until the next network change
+		  status          show whether you're at home and face unlock is on
+	EOF
+}
+
+need_root() {
+	[ "$(id -u)" -eq 0 ] || die "run it with sudo"
+}
+
+howdy_disabled() {
+	sed -n 's/^disabled *= *//p' "$howdy_config" | tr -d '[:space:]'
+}
+
+set_disabled() {
+	local wanted=$1
+	[ "$(howdy_disabled)" = "$wanted" ] && return 0
+	howdy -U nobody disable "$wanted" >/dev/null || true
+	[ "$(howdy_disabled)" = "$wanted" ] || die "could not set disabled = $wanted in $howdy_config"
+	echo "howdy-home: disabled = $wanted"
+}
+
+at_home() {
+	local uuid active
+	uuid=$(cat "$uuid_file" 2>/dev/null) || return 1
+	[ -n "$uuid" ] || return 1
+	active=$(nmcli -t -f UUID,STATE connection show --active 2>/dev/null) || return 1
+	grep -qxF "$uuid:activated" <<<"$active"
+}
+
+lock() {
+	exec 9>/run/howdy-home.lock
+	flock 9
+}
+
+update() {
+	need_root
+	lock
+	if at_home; then
+		set_disabled false
+	else
+		set_disabled true
+	fi
+}
+
+off() {
+	need_root
+	lock
+	set_disabled true
+}
+
+status() {
+	if at_home; then echo "at home: yes"; else echo "at home: no"; fi
+	if [ "$(howdy_disabled)" = false ]; then echo "face unlock: on"; else echo "face unlock: off"; fi
+}
+
+current_wifi() {
+	nmcli -t -f UUID,TYPE connection show --active | sed -n 's/:802-11-wireless$//p' | head -n 1
+}
+
+install_all() {
+	need_root
+	command -v howdy >/dev/null || die "howdy is not installed"
+	local uuid=${1:-} security
+	[ -n "$uuid" ] || uuid=$(current_wifi)
+	[ -n "$uuid" ] || die "not on Wi-Fi: connect to your home network or pass its UUID"
+	security=$(nmcli -g 802-11-wireless-security.key-mgmt connection show uuid "$uuid") || die "no saved connection $uuid"
+	case "$security" in
+	wpa-psk | sae | wpa-eap | wpa-eap-suite-b-192) ;;
+	*) die "that connection isn't a Wi-Fi network protected with WPA" ;;
+	esac
+
+	[ "$0" -ef "$program" ] || install -D -o root -g root -m 755 "$0" "$program"
+	echo "$uuid" >"$uuid_file"
+	chmod 644 "$uuid_file"
+
+	cat >"$dispatcher" <<-EOF
+		#!/bin/sh
+		case "\${2:-}" in
+		up | down) exec $program update ;;
+		esac
+	EOF
+	chown root:root "$dispatcher"
+	chmod 755 "$dispatcher"
+
+	cat >"$unit" <<-EOF
+		[Unit]
+		Description=Turn face unlock off at startup and before sleep
+		Before=NetworkManager.service display-manager.service sleep.target
+
+		[Service]
+		Type=oneshot
+		ExecStart=$program off
+
+		[Install]
+		WantedBy=multi-user.target sleep.target
+	EOF
+	chmod 644 "$unit"
+	systemctl daemon-reload
+	systemctl enable howdy-home.service
+
+	echo "Home Wi-Fi: $(nmcli -g connection.id connection show uuid "$uuid")"
+	update
+	status
+}
+
+uninstall_all() {
+	need_root
+	if [ -e "$unit" ]; then
+		systemctl disable howdy-home.service
+	fi
+	rm -f "$unit" "$dispatcher" "$uuid_file" "$program"
+	systemctl daemon-reload
+	if [ "$(howdy_disabled)" = false ]; then
+		echo "Removed. Face unlock stays on everywhere."
+	else
+		echo "Removed. Face unlock stays off: turn it on with 'sudo howdy disable 0'."
+	fi
+}
+
+case "${1:-}" in
+install) install_all "${2:-}" ;;
+uninstall) uninstall_all ;;
+update) update ;;
+off) off ;;
+status) status ;;
+*)
+	usage
+	exit 1
+	;;
+esac

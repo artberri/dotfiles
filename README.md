@@ -137,6 +137,22 @@ To change a setting, edit `gnome/settings`, or find a setting you changed in Set
 
 **Window switcher:** the [AATWS](https://github.com/G-dH/advanced-alttab-window-switcher) extension makes Alt+Tab and Hyper+Space show only the windows on the monitor with the focused window. `./install gnome` installs it the same way and sets both options; change them in the list in `gnome/setup`.
 
+### Face unlock at home only (Ubuntu)
+
+`howdy/howdy-home` keeps [Howdy](https://github.com/boltgolt/howdy) face unlock on only while the laptop is on its home Wi-Fi, and off anywhere else, during sleep and at startup until that Wi-Fi connects. It covers everything Howdy does, `sudo` included; the password always works.
+
+`./install` doesn't set it up: it's only for laptops with an infrared camera. With Howdy installed and a face enrolled, run it once while connected to the home Wi-Fi (it must use WPA):
+
+```bash
+sudo ~/.dotfiles/howdy/howdy-home install
+howdy-home status           # at home? face unlock on?
+sudo howdy-home uninstall   # remove it, leaving face unlock as it is
+```
+
+It copies itself to `/usr/local/sbin` and adds a NetworkManager hook and a systemd service. It's a copy, not a link, because it runs as root: run `install` again after editing it. The Wi-Fi's ID stays on the machine, in `/etc/howdy-home.uuid`.
+
+After waking at home, wait on the clock screen until the Wi-Fi is back before pressing a key: Howdy only looks for a face when the password prompt opens.
+
 ### Claude Code
 
 `claude/` keeps [Claude Code](https://code.claude.com) the same on every machine, without publishing anything private:
