@@ -30,6 +30,10 @@ org.gnome.shell.keybindings               toggle-application-view     ['<Super>a
 # bottom-left corner key), which runs AltTab on macOS
 org.gnome.desktop.wm.keybindings          switch-windows              ['<Alt>Tab', '<Shift><Control><Alt><Super>space']
 
+# Full screen on Hyper+Enter, for any window, even in apps without a key for it
+# (GNOME has none by default)
+org.gnome.desktop.wm.keybindings          toggle-fullscreen           ['<Shift><Control><Alt><Super>Return']
+
 # Super+Left/Right move the window to the monitor on that side. Ubuntu's Tiling
 # Assistant uses those keys to tile to half the screen, so it keeps only the
 # numeric keypad ones. GNOME's own tiling uses them too, and wins over moving
