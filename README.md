@@ -137,6 +137,12 @@ To change a setting, edit `gnome/settings`, or find a setting you changed in Set
 
 **Window switcher:** the [AATWS](https://github.com/G-dH/advanced-alttab-window-switcher) extension makes Alt+Tab and Hyper+Space show only the windows on the monitor with the focused window. `./install gnome` installs it the same way and sets both options; change them in the list in `gnome/setup`.
 
+### Grammar checking (Linux)
+
+Hyper+G corrects the selected text in most apps, Slack included: select it (Ctrl+A for a whole message), press Hyper+G, read the notification listing the changes, and paste with Ctrl+V over the selection. If an app doesn't share its selection, press Ctrl+C first and click an empty spot so nothing is selected.
+
+`./install eloquent` installs [Eloquent](https://github.com/sonnyp/Eloquent) from Flathub and links the script behind the key, `eloquent/eloquent-fix`. The text goes only to Eloquent's own LanguageTool server on this machine; the script starts it when it isn't running, so the first use takes a few seconds. It applies LanguageTool's first suggestion for each mistake, which isn't always the right one, and leaves style suggestions, @mentions, #channels, :emoji: codes, links and `code` alone. The language is detected from the text (British English for English). The key itself is in `gnome/run-or-raise.conf`, so it needs `./install gnome` too.
+
 ### Face unlock at home only (Ubuntu)
 
 `howdy/howdy-home` keeps [Howdy](https://github.com/boltgolt/howdy) face unlock on only while the laptop is on its home Wi-Fi, and off anywhere else, during sleep and at startup until that Wi-Fi connects. It covers everything Howdy does, `sudo` included; the password always works.

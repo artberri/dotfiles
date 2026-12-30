@@ -1,0 +1,5 @@
+# brew name     options (see ./install)
+flatpak         os=linux
+jq              cmd=jq os=linux
+wl-clipboard    cmd=wl-copy os=linux
+libnotify       apt=libnotify-bin os=linux

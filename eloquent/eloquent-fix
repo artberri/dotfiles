@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+#
+# Correct the selected text with Eloquent's local LanguageTool server and copy
+# the result, so pasting replaces the selection. Without a selection it uses
+# the clipboard. Hyper+G on GNOME (gnome/run-or-raise.conf).
+
+set -euo pipefail
+
+app=re.sonny.Eloquent
+server=http://127.0.0.1:8081/v2
+
+notify() {
+	notify-send --app-name=Eloquent --icon="$app" "$@"
+}
+
+die() {
+	notify "$1" "${2:-}"
+	exit 1
+}
+
+# Port 8081 is common in development, so check that it's LanguageTool before
+# sending it any text.
+server_ready() {
+	curl -fsS --max-time 2 "$server/languages" 2>/dev/null |
+		jq -e 'type == "array" and any(.[]; .longCode?)' >/dev/null 2>&1
+}
+
+start_server() {
+	flatpak info "$app" >/dev/null 2>&1 || die "Eloquent is not installed" "Run: dot install eloquent"
+	notify "Starting Eloquent…"
+	flatpak run "$app" --gapplication-service >/dev/null 2>&1 &
+	for _ in {1..60}; do
+		server_ready && return 0
+		sleep 0.5
+	done
+	die "Eloquent's server didn't start" "Is another program using port 8081?"
+}
+
+text="$(wl-paste --primary --no-newline --type text 2>/dev/null || true)"
+[ -n "$text" ] || text="$(wl-paste --no-newline --type text 2>/dev/null || true)"
+[ -n "$text" ] || die "No text selected"
+
+server_ready || start_server
+
+response="$(printf '%s' "$text" | curl -fsS --max-time 20 "$server/check" \
+	--data-urlencode text@- \
+	--data language=auto \
+	--data preferredVariants=en-GB,de-DE,pt-PT,ca-ES 2>/dev/null)" ||
+	die "Eloquent couldn't check the text"
+
+# LanguageTool counts in UTF-16 units and jq in characters, so characters that
+# take two units (emoji) get a null after them to keep the positions in step.
+# Mentions, channels, emoji codes, links and code are left alone.
+result="$(printf '%s' "$response" | jq --arg text "$text" '
+	def units: [explode[] | if . > 65535 then ., null else . end];
+	def string: map(values) | implode;
+	($text | units) as $units
+	| [$text
+		| match("`[^`]+`|https?://\\S+|(?<!\\w)[@#][\\w.-]+|:[\\w+-]+:"; "g")
+		| (.offset as $o | $text[:$o] | units | length) as $start
+		| {start: $start, end: ($start + (.string | units | length))}] as $keep
+	| reduce (.matches | sort_by(.offset)[]
+		| select(.replacements | length > 0)
+		| select(.rule.issueType != "style")
+		| {start: .offset, end: (.offset + .length), new: .replacements[0].value}
+	) as $m ({pos: 0, out: "", changes: []};
+		if $m.start < .pos or any($keep[]; $m.start < .end and $m.end > .start) then .
+		else
+			.out += ($units[.pos:$m.start] | string) + $m.new
+			| .changes += ["\($units[$m.start:$m.end] | string) → \($m.new)"]
+			| .pos = $m.end
+		end)
+	| .out += ($units[.pos:] | string)
+')" || die "Eloquent couldn't check the text"
+
+if [ "$(printf '%s' "$result" | jq '.changes | length')" -eq 0 ]; then
+	notify "No corrections"
+	exit 0
+fi
+
+printf '%s' "$result" | jq -j .out | wl-copy
+notify "Corrected: paste to replace" "$(printf '%s' "$result" | jq -r '.changes[] | @html')"

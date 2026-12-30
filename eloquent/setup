@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+#
+# Install Eloquent (offline LanguageTool) from Flathub, for the current user.
+# Only installs when missing; flatpak updates it from there.
+
+set -euo pipefail
+
+[ "$DOTFILES_OS" = linux ] || exit 0
+
+# It's a desktop app and downloads the GNOME runtime: not for SSH, containers
+# or other desktops.
+case "${XDG_CURRENT_DESKTOP:-}" in
+*GNOME*) ;;
+*)
+	echo "  Not in a GNOME session; skipping Eloquent"
+	exit 0
+	;;
+esac
+
+if ! command -v flatpak >/dev/null 2>&1; then
+	echo "  Eloquent not installed and flatpak is missing; skipping" >&2
+	exit 0
+fi
+
+app=re.sonny.Eloquent
+flatpak info "$app" >/dev/null 2>&1 && exit 0
+
+echo "  Installing Eloquent from Flathub"
+if ! flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo ||
+	! flatpak install --user --noninteractive flathub "$app"; then
+	echo "  Installing Eloquent failed; see above" >&2
+fi

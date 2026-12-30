@@ -1,0 +1,3 @@
+# source        target (relative to $HOME)    os
+# Corrects the selected text; Hyper+G in gnome/run-or-raise.conf runs it.
+eloquent-fix    .local/bin/eloquent-fix       linux
